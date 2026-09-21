@@ -39,7 +39,7 @@
       sourceLabel: '数据来源', colon: '：', sourceText: 'DeepSeek 官方价格页',
       holidayData: '节假日数据',
       holidayMode: { network: '在线获取', cache: '本地缓存', bundled: '内置快照' },
-      updated: '更新于', day: '天',
+      updated: '更新于',
       frozen: '已按 ?at= 冻结时间',
       missing: function (y) { return '缺少 ' + y + ' 年节假日数据，已按「工作日」估算'; },
       wd: ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
@@ -61,7 +61,7 @@
       sourceLabel: '資料來源', colon: '：', sourceText: 'DeepSeek 官方價格頁',
       holidayData: '假日資料',
       holidayMode: { network: '線上取得', cache: '本機快取', bundled: '內建快照' },
-      updated: '更新於', day: '天',
+      updated: '更新於',
       frozen: '已依 ?at= 凍結時間',
       missing: function (y) { return '缺少 ' + y + ' 年假日資料，已按「平日」估算'; },
       wd: ['週日', '週一', '週二', '週三', '週四', '週五', '週六']
@@ -83,7 +83,7 @@
       sourceLabel: 'Source', colon: ': ', sourceText: 'DeepSeek official pricing',
       holidayData: 'Holiday data',
       holidayMode: { network: 'fetched online', cache: 'cached locally', bundled: 'bundled snapshot' },
-      updated: 'Updated', day: 'd',
+      updated: 'Updated',
       frozen: 'Time frozen via ?at=',
       missing: function (y) { return 'No holiday data for ' + y + ' — weekday rule assumed'; },
       wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -204,16 +204,6 @@
 
   function pad2(n) {
     return (n < 10 ? '0' : '') + n;
-  }
-
-  function formatDuration(ms, t) {
-    var total = Math.max(0, Math.round(ms / 1000));
-    var s = total % 60;
-    var m = Math.floor(total / 60) % 60;
-    var h = Math.floor(total / 3600) % 24;
-    var d = Math.floor(total / 86400);
-    var clock = pad2(h) + ':' + pad2(m) + ':' + pad2(s);
-    return d > 0 ? d + t.day + ' ' + clock : clock;
   }
 
   /* ---------------- 文案 ---------------- */
@@ -349,7 +339,7 @@
     el.note.textContent = note;
     el.note.hidden = note === '';
     el.countLabel.textContent = isPeak ? t.toOff : t.toPeak;
-    el.countValue.textContent = formatDuration(st.remaining, t);
+    el.countValue.textContent = C.formatDuration(st.remaining);
     el.countWhen.textContent = whenText(st, t);
     el.clocks.textContent = clocksText(now, t);
     el.curBtn.textContent = currency === 'cny' ? '¥' : '$';

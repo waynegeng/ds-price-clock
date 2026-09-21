@@ -76,6 +76,18 @@
   }
 
   /**
+   * 倒计时格式化：一律用「时:分:秒」，超过 24 小时也照常累加小时
+   * （周五 18:00 → 周一 09:00 显示 63:00:00，长假前可能到三位数小时）。
+   */
+  function formatDuration(ms) {
+    var total = Math.max(0, Math.round(ms / SECOND));
+    var seconds = total % 60;
+    var minutes = Math.floor(total / 60) % 60;
+    var hours = Math.floor(total / 3600);
+    return pad2(hours) + ':' + pad2(minutes) + ':' + pad2(seconds);
+  }
+
+  /**
    * 把 holidays.js 的原始数据编译成查询表。
    * @param {Object} data 形如 { "2026": { "2026-10-01": "国庆节" } }
    */
@@ -261,6 +273,7 @@
     PEAK_WINDOWS: PEAK_WINDOWS,
     PRICING: PRICING,
     makeCalendar: makeCalendar,
+    formatDuration: formatDuration,
     dateOfDayIndex: dateOfDayIndex,
     dayIndexOf: dayIndexOf,
     startOfDayIndex: startOfDayIndex,

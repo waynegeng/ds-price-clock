@@ -1,5 +1,7 @@
 # ds-price-clock
 
+**简体中文** | [English](README.en.md)
+
 极简的 DeepSeek 峰谷时钟：打开一个网页，就知道**现在算高峰还是空闲**、**距离切换还有多久**、**当前价格是多少**。
 
 纯静态、零依赖、无构建、无后端 —— 直接打开 `index.html` 就能用。
@@ -8,7 +10,7 @@
 
 ![license](https://img.shields.io/badge/license-MIT-blue.svg)
 ![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
-![tests](https://img.shields.io/badge/tests-10%20passing-brightgreen.svg)
+![tests](https://img.shields.io/badge/tests-12%20passing-brightgreen.svg)
 
 <table>
   <tr>
@@ -38,7 +40,7 @@
 ## 功能
 
 - 🔴 高峰亮**红灯**、🟢 空闲亮**绿灯**，整页强调色、页面标题和 favicon 一起变；高峰时灯有轻微呼吸动画
-- 大号倒计时到下一次价格切换，跨越周末/假期时显示「X 天」
+- 大号倒计时到下一次价格切换；一律按小时累加，跨越周末/假期会显示成 `63:00:00` 这样，不折算成天
 - 读取浏览器时区：同时给出北京时间、本地时间，以及切换时刻在本地是几点
 - 读取浏览器语言：简体中文 / 繁体中文 / English 自动切换，右上角按钮可手动轮换
 - 显示 `deepseek-flash` 与 `deepseek-v4-pro` 的实时价格，人民币 / 美元可切换（两套数字都抄自官方页面，不做汇率换算）；价格表默认收起，点标题展开，展开状态会被记住
@@ -106,7 +108,7 @@ docs/                 README 用到的预览图
 node --test
 ```
 
-10 项断言，覆盖两个高峰区间的边界（09:00 / 12:00 / 14:00 / 18:00）、周末、调休补班的周末、中秋/国庆长假、跨年缺数据提示、「同一时刻用不同时区写法结果一致」，以及在线数据的解析规则与多源回退。这套测试也在 `America/New_York`、`Asia/Tokyo`、`Europe/Berlin`、`Pacific/Kiritimati`、`UTC` 五种 `TZ` 环境下跑过，结果一致。
+12 项断言，覆盖两个高峰区间的边界（09:00 / 12:00 / 14:00 / 18:00）、周末、调休补班的周末、中秋/国庆长假、跨年缺数据提示、「同一时刻用不同时区写法结果一致」、倒计时格式，以及在线数据的解析规则与多源回退。这套测试也在 `America/New_York`、`Asia/Tokyo`、`Europe/Berlin`、`Pacific/Kiritimati`、`UTC` 五种 `TZ` 环境下跑过，结果一致。
 
 ## 维护
 

@@ -95,6 +95,32 @@ test('北京墙上时间与时间戳可互相还原', () => {
   assert.equal(C.epochOfBeijing(2026, 9, 21, 9, 0, 0) - C.epochOfBeijing(2026, 9, 21, 0, 0, 0), 9 * 3600 * 1000);
 });
 
+test('倒计时一律用「时:分:秒」，超过 24 小时不折算成天', () => {
+  assert.equal(C.formatDuration(0), '00:00:00');
+  assert.equal(C.formatDuration(59 * 1000), '00:00:59');
+  assert.equal(C.formatDuration(3600 * 1000), '01:00:00');
+  // 周五 18:00 → 周一 09:00
+  assert.equal(C.formatDuration(63 * 3600 * 1000), '63:00:00');
+  // 长假前的长倒计时，小时数可以到三位
+  assert.equal(C.formatDuration(183 * 3600 * 1000), '183:00:00');
+  assert.equal(C.formatDuration(25 * 3600 * 1000 + 61 * 1000), '25:01:01');
+  // 已经切换的瞬间不显示负数
+  assert.equal(C.formatDuration(-5000), '00:00:00');
+});
+
+test('倒计时与状态自洽：剩余时间正好等于下一次切换减去此刻', () => {
+  for (const at of [
+    '2026-09-21T10:30:00+08:00',
+    '2026-09-18T19:00:00+08:00',
+    '2026-09-30T23:00:00+08:00'
+  ]) {
+    const st = C.statusAt(Date.parse(at), cal);
+    assert.equal(st.remaining, st.next - Date.parse(at));
+    assert.equal(C.formatDuration(st.remaining),
+      C.formatDuration(st.next - Date.parse(at)));
+  }
+});
+
 test('缺少节假日数据的年份会明确标记出来', () => {
   const st = C.statusAt(Date.parse('2027-03-02T10:00:00+08:00'), cal);
   assert.equal(st.calendarComplete, false);
