@@ -1,0 +1,18 @@
+{
+  "name": "DeepSeek 峰谷时钟",
+  "short_name": "峰谷时钟",
+  "description": "极简 DeepSeek API 峰谷电价时钟：当前时段、切换倒计时与实时价格。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

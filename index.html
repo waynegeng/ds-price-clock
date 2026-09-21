@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek 峰谷时钟</title>
+<meta name="description" content="极简 DeepSeek API 峰谷电价时钟：自动判断当前是高峰还是空闲时段，倒计时到下一次切换，并显示实时价格。">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b0d10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" id="favicon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="clock">
+  <header class="bar">
+    <h1 class="brand" id="brand">DeepSeek 峰谷时钟</h1>
+    <div class="actions">
+      <button type="button" class="chip" id="langBtn" title="切换语言 / Switch language">中</button>
+      <button type="button" class="chip" id="curBtn" title="切换币种 / Switch currency">¥</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="led" id="led" aria-hidden="true"></div>
+    <p class="phase" id="phase" role="status">空闲时段</p>
+    <p class="note" id="note"></p>
+  </section>
+
+  <section class="countdown">
+    <p class="label" id="countLabel">距离高峰时段开始</p>
+    <p class="value" id="countValue">--:--:--</p>
+    <p class="when" id="countWhen"></p>
+  </section>
+
+  <details class="prices" id="priceBox">
+    <summary id="priceSummary">价格</summary>
+    <table id="price"></table>
+  </details>
+
+  <footer class="foot">
+    <p id="clocks"></p>
+    <p id="source"></p>
+    <p class="warn" id="warn" hidden></p>
+  </footer>
+
+  <noscript>
+    <p class="warn">本页需要启用 JavaScript 才能计算实时峰谷状态。</p>
+  </noscript>
+</main>
+<script src="holidays.js"></script>
+<script src="holidays-remote.js"></script>
+<script src="clock.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

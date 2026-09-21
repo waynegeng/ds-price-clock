@@ -1,0 +1,12 @@
+# 依赖（本项目其实不需要，防手滑）
+node_modules/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 临时文件
+*.log
+*.tmp
