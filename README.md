@@ -1,8 +1,10 @@
 # ds-price-clock
 
-极简的 DeepSeek 峰谷电价时钟：打开一个网页，就知道**现在算高峰还是空闲**、**距离切换还有多久**、**当前价格是多少**。
+极简的 DeepSeek 峰谷时钟：打开一个网页，就知道**现在算高峰还是空闲**、**距离切换还有多久**、**当前价格是多少**。
 
 纯静态、零依赖、无构建、无后端 —— 直接打开 `index.html` 就能用。
+
+**👉 在线使用：<https://waynegeng.github.io/ds-price-clock/>**
 
 ![license](https://img.shields.io/badge/license-MIT-blue.svg)
 ![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
@@ -46,13 +48,15 @@
 
 ## 使用
 
-直接双击 `index.html`（`file://` 也能正常工作），或起一个静态服务器：
+已经部署在 GitHub Pages 上，直接打开即可：<https://waynegeng.github.io/ds-price-clock/>
+
+想在本地跑，直接双击 `index.html`（`file://` 也能正常工作），或起一个静态服务器：
 
 ```powershell
 npx serve .
 ```
 
-部署到 GitHub Pages / Cloudflare Pages / 任意静态托管时，把仓库根目录当作站点目录即可，不需要任何构建步骤。
+换到 Cloudflare Pages / 任意静态托管时，把仓库根目录当作站点目录即可，不需要任何构建步骤。
 
 ### URL 参数（可选）
 

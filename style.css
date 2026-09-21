@@ -87,6 +87,13 @@ body.off { --accent: var(--off); }
   border-color: var(--muted);
 }
 
+.chip.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  text-decoration: none;
+}
 .hero {
   display: flex;
   flex-direction: column;

@@ -1,7 +1,7 @@
 {
   "name": "DeepSeek 峰谷时钟",
   "short_name": "峰谷时钟",
-  "description": "极简 DeepSeek API 峰谷电价时钟：当前时段、切换倒计时与实时价格。",
+  "description": "极简 DeepSeek API 峰谷时钟：当前时段、切换倒计时与实时价格。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
