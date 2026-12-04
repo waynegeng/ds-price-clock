@@ -4,7 +4,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
 
 const require = createRequire(import.meta.url);
 const C = require('./clock.js');
@@ -122,7 +124,7 @@ test('倒计时与状态自洽：剩余时间正好等于下一次切换减去�
 });
 
 test('缺少节假日数据的年份会明确标记出来', () => {
-  const st = C.statusAt(Date.parse('2027-03-02T10:00:00+08:00'), cal);
+  const st = C.statusAt(Date.parse('2027-03-02T10:00:00+08:00'), C.makeCalendar({ 2026: HL.data[2026] }));
   assert.equal(st.calendarComplete, false);
   assert.deepEqual(st.missingYears, [2027]);
 
@@ -186,4 +188,83 @@ test('在线数据源均为 https 且带年份，可按顺序回退', () => {
   const cal = C.makeCalendar({ 2026: R.parseYear({ days: [{ name: '元旦', date: '2026-01-01', isOffDay: true }] }, 2026) });
   assert.equal(cal.isHoliday('2026-01-01'), true);
   assert.equal(C.phaseAt(C.epochOfBeijing(2026, 1, 1, 10, 0, 0), cal).peak, false);
+});
+
+test('离线日历覆盖 2027 元旦：跨年后到 1 月 4 日才恢复高峰', () => {
+  assert.equal(Object.keys(HL.data[2027]).length, 29);
+  const next = '2027-01-04T09:00:00+08:00';
+  check('2026-12-31T18:00:00+08:00', false, next);
+  const jan1 = check('2027-01-01T10:00:00+08:00', false, next);
+  assert.equal(jan1.day.holiday, '元旦');
+  assert.equal(jan1.calendarComplete, true);
+  check(next, true, '2027-01-04T12:00:00+08:00');
+});
+
+const remoteScript = readFileSync(new URL('./holidays-remote.js', import.meta.url), 'utf8');
+const day2027 = { date: '2027-01-01', name: '元旦', isOffDay: true };
+const ok = (...days) => ({ ok: true, json: async () => ({ days }) });
+const notFound = { ok: false, status: 404 };
+const mirrors = ['first', 'second'].map(id => ({ id, url: year => id + '/' + year }));
+
+function remoteFixture(fetch, initialCache = null) {
+  let raw = initialCache && JSON.stringify(initialCache);
+  const context = { fetch, setTimeout, clearTimeout, AbortController, localStorage: {
+    getItem: () => raw,
+    setItem: (_key, value) => { raw = value; }
+  } };
+  runInNewContext(remoteScript, context);
+  return { remote: context.DSHolidaysRemote, cache: () => JSON.parse(raw) };
+}
+
+test('冷缓存：2028 年 404 不会丢弃 2027 年数据；已缓存的年份不重抓', async () => {
+  const requests = [];
+  const { remote, cache } = remoteFixture(async url => {
+    requests.push(url);
+    return url === 'first/2027' ? ok(day2027) : notFound;
+  });
+  const first = await remote.load([2027, 2028], { mirrors });
+  assert.equal(first.data[2027]['2027-01-01'], '元旦');
+  assert.equal(first.data[2028], undefined);
+  assert.equal(first.fromCache, false);
+  assert.deepEqual(requests.sort(), ['first/2027', 'first/2028', 'second/2028']);
+  assert.deepEqual(Object.keys(cache().data), ['2027']);
+
+  requests.length = 0;
+  const second = await remote.load([2027, 2028], { mirrors });
+  assert.equal(second.data[2027]['2027-01-01'], '元旦');
+  assert.equal(second.fromCache, true);
+  assert.deepEqual(requests, ['first/2028', 'second/2028']);
+});
+
+test('空响应不算覆盖：各年份可分别命中不同镜像', async () => {
+  const { remote } = remoteFixture(async url => {
+    if (url === 'first/2027') return ok(day2027);
+    if (url === 'first/2028') return ok();
+    if (url === 'second/2028') return ok({ ...day2027, date: '2028-01-01' });
+    return notFound;
+  });
+  const result = await remote.load([2027, 2028], { mirrors });
+  assert.equal(result.data[2027]['2027-01-01'], '元旦');
+  assert.equal(result.data[2028]['2028-01-01'], '元旦');
+});
+
+test('旧版缓存：某年在线刷新不会覆盖另一年的旧数据或延长其有效期', async () => {
+  const fetchedAt = 1;
+  const { remote, cache } = remoteFixture(async url =>
+    url === 'first/2027' ? ok(day2027) : ok(), {
+      fetchedAt, source: 'previous', data: {
+        2027: {}, 2028: { '2028-01-01': '元旦' }
+      }
+    });
+  const result = await remote.load([2027, 2028], { mirrors });
+  assert.equal(result.data[2027]['2027-01-01'], '元旦');
+  assert.equal(result.data[2028]['2028-01-01'], '元旦');
+  assert.equal(result.stale, true);
+  assert.equal(cache().years[2028].fetchedAt, fetchedAt);
+  assert.ok(cache().years[2027].fetchedAt > fetchedAt);
+});
+
+test('无缓存且网络不可用：由页面继续使用内置日历', async () => {
+  const { remote } = remoteFixture(async () => { throw new Error('offline'); });
+  await assert.rejects(remote.load([2027, 2028], { mirrors }), /没有可用/);
 });

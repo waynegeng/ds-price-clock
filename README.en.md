@@ -10,7 +10,7 @@ Static, zero dependency, no build step, no backend — just open `index.html`.
 
 ![license](https://img.shields.io/badge/license-MIT-blue.svg)
 ![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
-![tests](https://img.shields.io/badge/tests-12%20passing-brightgreen.svg)
+![tests](https://img.shields.io/badge/tests-17%20passing-brightgreen.svg)
 
 <table>
   <tr>
@@ -79,11 +79,11 @@ Your language, currency and price-table choices are remembered in `localStorage`
 
 Peak hours exclude Chinese public holidays, so the page needs a list of holiday dates. To avoid maintaining it by hand every year, data is resolved in this order:
 
-1. **Local cache** — anything fetched within the last 24 hours is used as is, without a request;
-2. **Online** — otherwise it tries jsDelivr (`cdn` / `fastly` / `gcore`) and then the GitHub raw URL; the first one that succeeds wins, and the result is cached;
+1. **Local cache** — each year is cached for 24 hours and does not need a request while fresh;
+2. **Online** — each year independently tries jsDelivr (`cdn` / `fastly` / `gcore`) and then the GitHub raw URL. A missing year does not discard available data;
 3. **Bundled snapshot** — if everything fails (offline, blocked, timeout) the copy in `holidays.js` is used and the page keeps working.
 
-The footer always states where the data came from: `fetched online` / `cached locally` / `bundled snapshot`. So when next year's arrangement is published, it takes effect within 24 hours **without touching any code**; for a year that has not been published yet the page falls back to the "weekday" rule and shows a yellow note.
+The footer always states where the data came from: `fetched online` / `cached locally` / `bundled snapshot`. New holiday data takes effect once available from a mirror, **without touching any code**. The offline snapshot covers through 2027; if a year has no holiday data the page falls back to the weekday rule and shows a yellow note.
 
 Upstream data is [holiday-cn](https://github.com/NateScarlet/holiday-cn), whose source is the State Council holiday arrangement notice. To add a mirror, append an entry to `MIRRORS` in `holidays-remote.js` (earlier entries win).
 
@@ -112,7 +112,7 @@ docs/                 screenshots used by the READMEs
 node --test
 ```
 
-12 assertions covering both peak windows' boundaries (09:00 / 12:00 / 14:00 / 18:00), weekends, make-up workdays that fall on a weekend, the Mid-Autumn and National Day holidays, the missing-data warning across a year boundary, "the same instant written in different timezones decides identically", the countdown format, and the online data parsing and mirror fallback rules.
+Tests cover both peak windows' boundaries (09:00 / 12:00 / 14:00 / 18:00), weekends, make-up workdays that fall on a weekend, the Mid-Autumn and National Day holidays, the missing-data warning across a year boundary, "the same instant written in different timezones decides identically", the countdown format, and the online data parsing and mirror fallback rules.
 
 The suite has also been run under `America/New_York`, `Asia/Tokyo`, `Europe/Berlin`, `Pacific/Kiritimati` and `UTC` with identical results.
 

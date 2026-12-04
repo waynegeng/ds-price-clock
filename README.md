@@ -10,7 +10,7 @@
 
 ![license](https://img.shields.io/badge/license-MIT-blue.svg)
 ![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
-![tests](https://img.shields.io/badge/tests-12%20passing-brightgreen.svg)
+![tests](https://img.shields.io/badge/tests-17%20passing-brightgreen.svg)
 
 <table>
   <tr>
@@ -77,11 +77,11 @@ npx serve .
 
 高峰判定要「排除中国法定节假日」，所以需要一张放假日期表。为避免每年手动更新，页面按下面的顺序取数：
 
-1. **本地缓存**：`localStorage` 里 24 小时内的数据直接用，不发请求；
-2. **在线获取**：否则依次尝试 jsDelivr（`cdn` / `fastly` / `gcore` 三个域名）和 GitHub 原始地址，任意一个成功即可，结果写入缓存；
+1. **本地缓存**：每个年份分别缓存 24 小时，该年份缓存有效时不发请求；
+2. **在线获取**：各年份独立尝试 jsDelivr（`cdn` / `fastly` / `gcore` 三个域名）和 GitHub 原始地址，成功的年份写入缓存；未公布的年份不会影响已有数据；
 3. **内置快照**：全部失败（离线、被墙、超时）时用 `holidays.js` 里那份，界面照常工作。
 
-页面底部会写明这一行数据的来历：`在线获取` / `本地缓存` / `内置快照`。新一年的放假安排一旦公布，最迟 24 小时内自动生效，**不需要改代码**；尚未公布的年份会按「工作日」估算，并给出黄色提示。
+页面底部会写明这一行数据的来历：`在线获取` / `本地缓存` / `内置快照`。新一年的放假数据在镜像可用后会自动生效，**不需要改代码**；离线快照目前覆盖到 2027 年。没有节假日数据的年份会按「工作日」估算，并给出黄色提示。
 
 数据上游是 [holiday-cn](https://github.com/NateScarlet/holiday-cn)，原始出处是国务院办公厅的节假日安排通知。想加国内镜像，在 `holidays-remote.js` 的 `MIRRORS` 里追加一项即可（数组里越靠前越优先）。
 
@@ -108,7 +108,7 @@ docs/                 README 用到的预览图
 node --test
 ```
 
-12 项断言，覆盖两个高峰区间的边界（09:00 / 12:00 / 14:00 / 18:00）、周末、调休补班的周末、中秋/国庆长假、跨年缺数据提示、「同一时刻用不同时区写法结果一致」、倒计时格式，以及在线数据的解析规则与多源回退。这套测试也在 `America/New_York`、`Asia/Tokyo`、`Europe/Berlin`、`Pacific/Kiritimati`、`UTC` 五种 `TZ` 环境下跑过，结果一致。
+测试覆盖两个高峰区间的边界（09:00 / 12:00 / 14:00 / 18:00）、周末、调休补班的周末、中秋/国庆长假、跨年缺数据提示、「同一时刻用不同时区写法结果一致」、倒计时格式，以及在线数据的解析规则与多源回退。这套测试也在 `America/New_York`、`Asia/Tokyo`、`Europe/Berlin`、`Pacific/Kiritimati`、`UTC` 五种 `TZ` 环境下跑过，结果一致。
 
 ## 维护
 

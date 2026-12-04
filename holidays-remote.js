@@ -87,71 +87,38 @@
     } catch (e) { /* 隐私模式/配额不足时忽略 */ }
   }
 
-  function pick(data, years) {
-    var out = {};
-    years.forEach(function (year) {
-      if (hasOwn(data, String(year))) out[year] = data[year];
-    });
-    return out;
+  // 旧缓存只有全局时间戳；新缓存按年份记录，避免刷新某年时把其他年份也标成最新。
+  function cachedYear(cache, year) {
+    if (!cache || !hasOwn(cache.data, year)) return null;
+    var map = cache.data[year];
+    if (!map || !Object.keys(map).length) return null;
+    var meta = cache.years && cache.years[year] || cache;
+    return { year: year, map: map, fetchedAt: meta.fetchedAt, source: meta.source, fromCache: true };
   }
 
-  function covers(data, years) {
-    return years.every(function (year) {
-      return hasOwn(data, String(year));
-    });
-  }
-
-  function staleResult(cache, years, reason) {
-    return {
-      data: pick(cache.data, years),
-      fetchedAt: cache.fetchedAt,
-      source: cache.source,
-      fromCache: true,
-      stale: true,
-      reason: reason
-    };
-  }
-
-  function fetchFromMirror(mirror, years) {
+  function fetchYear(mirror, year) {
     var controller = typeof global.AbortController === 'function' ? new global.AbortController() : null;
     var timer = global.setTimeout(function () {
       if (controller) controller.abort();
     }, REQUEST_TIMEOUT);
     var signal = controller ? controller.signal : undefined;
-
-    var requests = years.map(function (year) {
-      return global
-        .fetch(mirror.url(year), { credentials: 'omit', cache: 'no-store', signal: signal })
-        .then(function (res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return res.json();
-        })
-        .then(function (payload) {
-          return { year: year, map: parseYear(payload, year) };
-        });
-    });
-
-    return Promise.all(requests).then(
-      function (list) {
-        global.clearTimeout(timer);
-        var data = {};
-        list.forEach(function (item) {
-          data[item.year] = item.map;
-        });
-        return { data: data, source: mirror.id };
-      },
-      function (err) {
-        global.clearTimeout(timer);
-        throw err;
-      }
-    );
+    return global.fetch(mirror.url(year), { credentials: 'omit', cache: 'no-store', signal: signal })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (payload) {
+        var map = parseYear(payload, year);
+        if (!Object.keys(map).length) throw new Error('节假日尚未公布');
+        return { year: year, map: map, fetchedAt: Date.now(), source: mirror.id, fromCache: false };
+      })
+      .finally(function () { global.clearTimeout(timer); });
   }
 
   /**
-   * 取若干年份的节假日数据。
+   * 各年份独立尝试数据源。只有拿不到任何在线或缓存数据时才拒绝。
    * @param {number[]} years 例如 [2026, 2027]
    * @param {Object}   [options] { ttl, force, mirrors }
-   * @returns {Promise<{data:Object, fetchedAt:number, source:string, fromCache:boolean, stale?:boolean}>}
    */
   function load(years, options) {
     var opts = options || {};
@@ -160,59 +127,57 @@
       return years.indexOf(year) === index;
     });
     var cache = readCache();
-
-    // 缓存够新且覆盖了所有年份：直接返回，不发请求。
-    if (cache && !opts.force && Date.now() - cache.fetchedAt < ttl &&
-        covers(cache.data, wanted)) {
-      return Promise.resolve({
-        data: pick(cache.data, wanted),
-        fetchedAt: cache.fetchedAt,
-        source: cache.source,
-        fromCache: true,
-        stale: false
-      });
-    }
-
-    if (typeof global.fetch !== 'function') {
-      return cache
-        ? Promise.resolve(staleResult(cache, wanted, 'no-fetch'))
-        : Promise.reject(new Error('当前环境不支持 fetch'));
-    }
-
     var mirrors = opts.mirrors || MIRRORS;
-    var failures = [];
 
-    function attempt(index) {
-      if (index >= mirrors.length) {
-        return Promise.reject(new Error('所有数据源都不可用：' + failures.join(' | ')));
+    function resolveYear(year) {
+      var previous = cachedYear(cache, year);
+      if (previous && !opts.force && Date.now() - previous.fetchedAt < ttl) {
+        return Promise.resolve(previous);
       }
-      return fetchFromMirror(mirrors[index], wanted).catch(function (err) {
-        failures.push(mirrors[index].id + ' ' + (err && err.message ? err.message : err));
-        return attempt(index + 1);
-      });
+      function attempt(index) {
+        if (typeof global.fetch !== 'function' || index >= mirrors.length) {
+          if (previous) previous.stale = true;
+          return Promise.resolve(previous);
+        }
+        return Promise.resolve().then(function () {
+          return fetchYear(mirrors[index], year);
+        }).catch(function () { return attempt(index + 1); });
+      }
+      return attempt(0);
     }
 
-    return attempt(0)
-      .then(function (result) {
-        var entry = {
-          fetchedAt: Date.now(),
-          source: result.source,
-          // 与旧缓存合并，之前抓到的年份继续保留
-          data: Object.assign({}, cache && cache.data, result.data)
-        };
-        writeCache(entry);
-        return {
-          data: result.data,
-          fetchedAt: entry.fetchedAt,
-          source: result.source,
-          fromCache: false,
-          stale: false
-        };
-      })
-      .catch(function (err) {
-        if (cache) return staleResult(cache, wanted, err && err.message);
-        throw err;
+    return Promise.all(wanted.map(resolveYear)).then(function (results) {
+      var found = results.filter(Boolean);
+      if (!found.length) throw new Error('没有可用的节假日数据');
+      var fresh = found.filter(function (item) { return !item.fromCache; });
+      var newest = (fresh.length ? fresh : found).reduce(function (a, b) {
+        return a.fetchedAt >= b.fetchedAt ? a : b;
       });
+      var data = {};
+      found.forEach(function (item) { data[item.year] = item.map; });
+
+      if (fresh.length) {
+        var entry = { data: {}, years: {}, fetchedAt: newest.fetchedAt, source: newest.source };
+        function saveYear(item) {
+          entry.data[item.year] = item.map;
+          entry.years[item.year] = { fetchedAt: item.fetchedAt, source: item.source };
+        }
+        if (cache) Object.keys(cache.data).forEach(function (year) {
+          var existing = cachedYear(cache, year);
+          if (existing) saveYear(existing);
+        });
+        fresh.forEach(saveYear);
+        writeCache(entry);
+      }
+
+      return {
+        data: data,
+        fetchedAt: newest.fetchedAt,
+        source: newest.source,
+        fromCache: !fresh.length,
+        stale: found.some(function (item) { return item.stale; })
+      };
+    });
   }
 
   return {
