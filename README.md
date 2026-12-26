@@ -11,7 +11,7 @@
 
 **👉 在线使用：<https://waynegeng.github.io/ds-price-clock/>**
 
-![license](https://img.shields.io/badge/license-MIT-blue.svg)
+![license](https://img.shields.io/badge/license-MITNC--1.0-blue.svg)
 ![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
 ![tests](https://img.shields.io/badge/tests-17%20passing-brightgreen.svg)
 
@@ -125,4 +125,6 @@ node --test
 
 ## License
 
-[MIT](LICENSE) © 2026 waynegeng
+自本次修订起，waynegeng 的原创部分采用 [MITNC-1.0](LICENSE)（MIT + NO CLAUDE）。排除对象及使用限制见第 2 条。历史版本沿用原许可，第三方内容按各自条款使用。
+
+节假日数据整理自 [holiday-cn](https://github.com/NateScarlet/holiday-cn)，保留[原 MIT 许可和署名](licenses/holiday-cn-MIT.txt)。

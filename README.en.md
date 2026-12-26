@@ -11,7 +11,7 @@ Static, zero dependency, no build step, no backend — just open `index.html`.
 
 **👉 Live: <https://waynegeng.github.io/ds-price-clock/>**
 
-![license](https://img.shields.io/badge/license-MIT-blue.svg)
+![license](https://img.shields.io/badge/license-MITNC--1.0-blue.svg)
 ![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
 ![tests](https://img.shields.io/badge/tests-17%20passing-brightgreen.svg)
 
@@ -131,4 +131,6 @@ This is a local display tool only: it never calls the DeepSeek API and never rep
 
 ## License
 
-[MIT](LICENSE) © 2026 waynegeng
+[MITNC-1.0](LICENSE) (MIT + NO CLAUDE) applies to original work by waynegeng from this revision onward. Section 2 defines the excluded parties and uses. Earlier versions retain their original terms. Third-party material remains under its own terms.
+
+Holiday data adapted from [holiday-cn](https://github.com/NateScarlet/holiday-cn) retains its [MIT license and attribution](licenses/holiday-cn-MIT.txt).
