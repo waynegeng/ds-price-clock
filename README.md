@@ -1,5 +1,8 @@
 # ds-price-clock
 
+> [!WARNING]
+> 本项目已停止维护，价格信息可能已过时，请以 [DeepSeek 官方定价](https://api-docs.deepseek.com/zh-cn/quick_start/pricing)为准。
+
 **简体中文** | [English](README.en.md)
 
 极简的 DeepSeek 峰谷时钟：打开一个网页，就知道**现在算高峰还是空闲**、**距离切换还有多久**、**当前价格是多少**。
