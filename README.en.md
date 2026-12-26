@@ -1,5 +1,8 @@
 # ds-price-clock
 
+> [!WARNING]
+> This project is no longer maintained. Prices may be out of date. See [DeepSeek’s official pricing](https://api-docs.deepseek.com/quick_start/pricing) for current rates.
+
 A minimal clock for DeepSeek API peak / off-peak pricing: open the page and you instantly know **whether you are on peak or off-peak right now**, **how long until the next switch**, and **what the current price is**.
 
 Static, zero dependency, no build step, no backend — just open `index.html`.
